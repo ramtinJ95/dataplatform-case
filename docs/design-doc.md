@@ -201,12 +201,6 @@ be served from metadata artifacts rather than waking a warehouse for
 every agent interaction. In other words, the operating model stays
 unified even if the storage model becomes more than warehouse-only.
 
-I would revisit this decision if external engines become
-production-critical, if retrieval or eval corpora need broad
-file-native access, or if Snowflake-native patterns no longer support
-product workloads cleanly. Until then, Snowflake-first with selective
-expansion is the most pragmatic fit for the brief.
-
 ### 2.5 Orchestration choice: Prefect vs Dagster
 
 On paper, **Dagster** is the cleaner answer if the main goal is to make
