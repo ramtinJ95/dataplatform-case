@@ -1,0 +1,65 @@
+# --- OS / editor cruft -----------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- Python bytecode / virtualenvs ----------------------------------------
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+# --- Python tooling caches -------------------------------------------------
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.ty_cache/
+.pyre/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+pip-wheel-metadata/
+.eggs/
+*.egg-info/
+
+# --- Local app state / workflow metadata ----------------------------------
+.local/
+.prefect/
+.dlt/
+.pi/
+
+# --- Local database and warehouse artifacts --------------------------------
+*.duckdb
+*.duckdb-wal
+*.duckdb-shm
+*.db
+*.sqlite
+*.sqlite3
+
+# --- dbt generated outputs -------------------------------------------------
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+
+# --- Build / packaging artifacts ------------------------------------------
+dist/
+build/
+site/
+
+# --- Environment / secrets -------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template

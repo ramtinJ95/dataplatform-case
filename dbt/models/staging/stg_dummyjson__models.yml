@@ -1,0 +1,106 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: raw_dummyjson__products
+        description: Raw product records landed by dlt from the DummyJSON products endpoint.
+        columns:
+          - name: product_id
+            data_tests:
+              - not_null
+              - unique
+      - name: raw_dummyjson__product_reviews
+        description: Raw review records exploded from nested DummyJSON product reviews.
+        columns:
+          - name: product_review_id
+            data_tests:
+              - not_null
+              - unique
+      - name: raw_dummyjson__carts
+        description: Raw cart header records landed by dlt from the DummyJSON carts endpoint.
+        columns:
+          - name: cart_id
+            data_tests:
+              - not_null
+              - unique
+      - name: raw_dummyjson__cart_lines
+        description: Raw cart line records exploded from nested DummyJSON cart products.
+        columns:
+          - name: cart_line_id
+            data_tests:
+              - not_null
+              - unique
+
+models:
+  - name: stg_dummyjson__products
+    description: Product-grain staging model standardizing the raw DummyJSON products table.
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+      - name: product_title
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - not_null
+      - name: product_rating
+        data_tests:
+          - not_null
+
+  - name: stg_dummyjson__product_reviews
+    description: Review-grain staging model standardizing the raw DummyJSON product reviews table.
+    columns:
+      - name: product_review_id
+        data_tests:
+          - not_null
+          - unique
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_dummyjson__products')
+                field: product_id
+      - name: review_rating
+        data_tests:
+          - not_null
+
+  - name: stg_dummyjson__carts
+    description: Cart-grain staging model standardizing the raw DummyJSON carts table.
+    columns:
+      - name: cart_id
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        data_tests:
+          - not_null
+
+  - name: stg_dummyjson__cart_lines
+    description: Cart-line-grain staging model standardizing the raw DummyJSON cart lines table.
+    columns:
+      - name: cart_line_id
+        data_tests:
+          - not_null
+          - unique
+      - name: cart_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_dummyjson__carts')
+                field: cart_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_dummyjson__products')
+                field: product_id
+      - name: quantity
+        data_tests:
+          - not_null

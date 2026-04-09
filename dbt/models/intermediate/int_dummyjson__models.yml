@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_dummyjson__product_review_stats
+    description: Product-grain review statistics rolled up from staged product reviews, preferring nested review averages as the effective review signal and falling back to the catalog rating only when no review rows exist.
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+      - name: review_count
+        data_tests:
+          - not_null
+      - name: catalog_product_rating
+        data_tests:
+          - not_null
+      - name: effective_review_rating
+        data_tests:
+          - not_null
+
+  - name: int_dummyjson__cart_lines_enriched
+    description: Cart-line-grain model enriching staged cart lines with cart and product context.
+    columns:
+      - name: cart_line_id
+        data_tests:
+          - not_null
+          - unique
+      - name: user_id
+        data_tests:
+          - not_null
+
+  - name: int_dummyjson__product_demand
+    description: Product-grain demand statistics rolled up from enriched cart lines.
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+      - name: units_purchased
+        data_tests:
+          - not_null

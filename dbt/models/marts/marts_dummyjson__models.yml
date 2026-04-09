@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: dim_dummyjson_product
+    description: Product dimension exposing descriptive attributes for downstream joins and control-plane use.
+    config:
+      meta:
+        published_asset: true
+        asset_kind: dimension
+        grain: one row per product
+        owner: team:data
+        tier: 2
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_dummyjson_cart
+    description: Cart-grain fact table exposing cart totals and quantities.
+    config:
+      meta:
+        published_asset: true
+        asset_kind: fact
+        grain: one row per cart
+        owner: team:data
+        tier: 2
+    columns:
+      - name: cart_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: fct_dummyjson_cart_line
+    description: Cart-line-grain fact table exposing purchased line items enriched with product context.
+    config:
+      meta:
+        published_asset: true
+        asset_kind: fact
+        grain: one row per cart line
+        owner: team:data
+        tier: 2
+    columns:
+      - name: cart_line_id
+        data_tests:
+          - not_null
+          - unique
+      - name: quantity
+        data_tests:
+          - not_null
+
+  - name: agg_dummyjson_product_review_demand_gap
+    description: Product-level analytical mart comparing demand strength against nested-review signal, with a fallback to the catalog rating only when review rows are unavailable.
+    config:
+      meta:
+        published_asset: true
+        asset_kind: aggregate
+        grain: one row per product
+        owner: team:data
+        tier: 1
+    columns:
+      - name: product_id
+        data_tests:
+          - not_null
+          - unique
+      - name: effective_review_rating
+        data_tests:
+          - not_null
+      - name: review_signal_source
+        data_tests:
+          - not_null
+      - name: demand_band
+        data_tests:
+          - not_null
+      - name: review_band
+        data_tests:
+          - not_null
+      - name: demand_review_segment
+        data_tests:
+          - not_null
+      - name: high_demand_low_review_flag
+        data_tests:
+          - not_null
+
+  - name: agg_dummyjson_category_review_demand_gap
+    description: Category-level rollup showing how concentrated review-demand gap products are by category.
+    config:
+      meta:
+        published_asset: true
+        asset_kind: aggregate
+        grain: one row per category
+        owner: team:data
+        tier: 2
+    columns:
+      - name: category
+        data_tests:
+          - not_null
+          - unique

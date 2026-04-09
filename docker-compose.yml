@@ -1,0 +1,71 @@
+x-app-service: &app-service
+  image: dataplatform-case:local
+  build:
+    context: .
+  working_dir: /app
+  environment: &app-environment
+    HOME: /app
+    PYTHONPATH: /app
+    DBT_DUCKDB_PATH: /app/.local/warehouse.duckdb
+
+services:
+  prefect-server:
+    <<: *app-service
+    command: prefect server start --host 0.0.0.0 --workers 1 --no-services
+    environment:
+      <<: *app-environment
+      PREFECT_HOME: /app/.prefect
+    ports:
+      - "4200:4200"
+    volumes:
+      - prefect_data:/app/.prefect
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:4200/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  prefect-runner:
+    <<: *app-service
+    command: python -m orchestrator.serve
+    environment:
+      <<: *app-environment
+      PREFECT_API_URL: http://prefect-server:4200/api
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-m", "orchestrator.runner_healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 5s
+    volumes:
+      - warehouse_data:/app/.local
+      - dbt_target_data:/app/dbt/target
+    restart: unless-stopped
+
+  control-plane:
+    <<: *app-service
+    command: python -m control_plane
+    environment:
+      <<: *app-environment
+      PREFECT_API_URL: http://prefect-server:4200/api
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+      prefect-runner:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - warehouse_data:/app/.local:ro
+      - dbt_target_data:/app/dbt/target:ro
+    restart: unless-stopped
+
+volumes:
+  prefect_data:
+  warehouse_data:
+  dbt_target_data:

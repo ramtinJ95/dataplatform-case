@@ -1,0 +1,25 @@
+from __future__ import annotations
+
+from shared import build_warehouse_path
+
+DLT_PIPELINE_NAME = "dummyjson_local_ingest"
+DLT_DATASET_NAME = "raw"
+WAREHOUSE_PATH = build_warehouse_path()
+
+INGEST_RAW_DATA_FLOW_NAME = "ingest_raw_data_flow"
+TRANSFORM_DBT_FLOW_NAME = "transform_dbt_flow"
+ARTIFACT_FLOW_NAMES: tuple[str, str] = (
+    INGEST_RAW_DATA_FLOW_NAME,
+    TRANSFORM_DBT_FLOW_NAME,
+)
+
+INGEST_DEPLOYMENT_NAME = "manual_ingest"
+TRANSFORM_DEPLOYMENT_NAME = "end_to_end_transform"
+INGEST_DEPLOYMENT_FULL_NAME = f"{INGEST_RAW_DATA_FLOW_NAME}/{INGEST_DEPLOYMENT_NAME}"
+TRANSFORM_DEPLOYMENT_FULL_NAME = (
+    f"{TRANSFORM_DBT_FLOW_NAME}/{TRANSFORM_DEPLOYMENT_NAME}"
+)
+ARTIFACT_DEPLOYMENT_FULL_NAMES: tuple[str, str] = (
+    INGEST_DEPLOYMENT_FULL_NAME,
+    TRANSFORM_DEPLOYMENT_FULL_NAME,
+)
