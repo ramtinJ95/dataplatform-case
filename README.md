@@ -50,6 +50,7 @@ Use it to inspect the reviewer API and orchestration state, for example:
 - use `dummyjson-control-plane` to check stack health
 - use `dummyjson-control-plane` to trigger the end-to-end transform demo
 - use `dummyjson-control-plane` to inspect deployments, recent runs, assets, and the artifact summary
+- use `dummyjson-control-plane` to copy the warehouse locally and launch DuckDB UI on the host
 
 If you want a completely clean local rerun:
 
@@ -57,6 +58,14 @@ If you want a completely clean local rerun:
 docker compose down -v
 docker compose up --build
 ```
+
+If you want to browse the warehouse with DuckDB UI from the host:
+
+```bash
+./.agents/skills/dummyjson-control-plane/scripts/control_plane.py duckdb-ui
+```
+
+This copies the Docker-managed warehouse into `./.local/warehouse.duckdb`, launches the host DuckDB UI on `http://localhost:4213/`, and attaches the copied warehouse as `warehouse`.
 
 ## Fastest reviewer path
 

@@ -4,8 +4,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -43,6 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("health")
     subparsers.add_parser("assets")
     subparsers.add_parser("artifact-summary")
+    duckdb_ui_parser = subparsers.add_parser("duckdb-ui")
+    duckdb_ui_parser.add_argument("--copy-only", action="store_true")
     subparsers.add_parser("deployments")
 
     runs_parser = subparsers.add_parser("runs")
@@ -98,6 +102,8 @@ def dispatch_command(args: argparse.Namespace) -> Any:
         return request_json(base_url, "GET", "/assets")
     if command == "artifact-summary":
         return request_json(base_url, "GET", "/artifact-summary")
+    if command == "duckdb-ui":
+        return launch_duckdb_ui(copy_only=bool(args.copy_only))
     if command == "deployments":
         return request_json(base_url, "GET", "/orchestration/deployments")
     if command == "runs":
@@ -241,6 +247,42 @@ def format_http_error(base_url: str, path: str, error: HTTPError) -> str:
         )
 
     return f"HTTP {error.code} from {build_url(base_url, path)}\n{detail}"
+
+
+def launch_duckdb_ui(*, copy_only: bool) -> Any:
+    """Refresh the host-local warehouse copy and launch the host DuckDB UI."""
+
+    script_path = (
+        Path(__file__).resolve().parent / "launch_duckdb_ui.py"
+    )
+    command = [sys.executable, str(script_path)]
+    if copy_only:
+        command.append("--copy-only")
+
+    completed = subprocess.run(
+        command,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    if copy_only:
+        return {
+            "status": "copied",
+            "warehouse_copy_path": completed.stdout.strip(),
+        }
+
+    output_lines = [line for line in completed.stdout.strip().splitlines() if line]
+    response: dict[str, str] = {"status": "ready"}
+    for line in output_lines:
+        if line.startswith("Copied warehouse to "):
+            response["warehouse_copy_path"] = line.removeprefix("Copied warehouse to ")
+        elif line.startswith("DuckDB UI launched on "):
+            response["browser_url"] = line.removeprefix("DuckDB UI launched on ")
+        elif line.startswith("Attached warehouse alias: "):
+            response["warehouse_database_name"] = line.removeprefix(
+                "Attached warehouse alias: "
+            )
+    return response
 
 
 if __name__ == "__main__":
